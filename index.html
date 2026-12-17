@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>租屋用電跳電快篩｜吹風機與快煮鍋同時開安全嗎？</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #59636e;
+      --border: #e5e2dc;
+      --accent: #9a6b00;
+      --safe: #1a7f37;
+      --safe-bg: #dafbe1;
+      --warn: #9a6700;
+      --warn-bg: #fff8c5;
+      --danger: #cf222e;
+      --danger-bg: #ffebe9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    header {
+      margin-bottom: 20px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .limit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    select, input[type="text"], input[type="number"] {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .item:hover { background: #fdfbf7; }
+    .item.active {
+      border-color: var(--accent);
+      background: #fdf6e3;
+    }
+    .item input { margin: 0; }
+    .watt {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .custom-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .custom-row input[type="text"] { flex: 1; min-width: 120px; }
+    .custom-row input[type="number"] { width: 110px; }
+    button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .error-msg {
+      color: var(--danger);
+      font-size: 13px;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    .status-box {
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .safe { background: var(--safe-bg); color: var(--safe); }
+    .warn { background: var(--warn-bg); color: var(--warn); }
+    .danger { background: var(--danger-bg); color: var(--danger); }
+    .idle { background: #f0f2f4; color: var(--muted); }
+    .total-num {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+    .bar-bg {
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--safe);
+      transition: width 0.2s, background 0.2s;
+    }
+    .advice {
+      font-size: 14px;
+      margin-top: 8px;
+      color: var(--text);
+    }
+    .disclaimer {
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+    .selected-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip {
+      font-size: 12px;
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 0;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    footer {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="tag">租屋・宿舍用電安全小工具</div>
+      <h1>電器跳電安全快篩</h1>
+      <p class="subtitle">吹風機、快煮鍋一起開之前，先測這條延長線撐不撐得住</p>
+    </header>
+
+    <section class="card">
+      <div class="limit-row">
+        <div>
+          <strong>延長線 / 插座額定上限</strong>
+          <div class="watt">台灣一般 110V 延長線多為 15A（1650W）</div>
+        </div>
+        <select id="limitSelect">
+          <option value="1650">一般延長線（1650W / 15A）</option>
+          <option value="1210">老舊或小型延長線（1210W / 11A）</option>
+          <option value="1100">保守安全上限（1100W / 建議值）</option>
+        </select>
+      </div>
+
+      <p style="margin: 8px 0 10px; font-size: 14px; font-weight: 600;">① 勾選要「同時開啟」的電器</p>
+      <div class="grid" id="presetGrid"></div>
+
+      <p style="margin: 16px 0 6px; font-size: 14px; font-weight: 600;">＋ 找不到？手動新增電器</p>
+      <div class="custom-row">
+        <input type="text" id="customName" placeholder="例如：小電暖器" maxlength="20" />
+        <input type="number" id="customWatt" placeholder="瓦數 (W)" min="1" max="5000" />
+        <button id="addCustomBtn">新增</button>
+      </div>
+      <div class="error-msg" id="errorMsg"></div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>② 快篩結果與減載建議</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="secondary" id="calcBtn">立即試算</button>
+          <button class="secondary" id="clearBtn">全部清除</button>
+        </div>
+      </div>
+
+      <div class="status-box idle" id="statusBox">
+        <div id="statusLabel">尚未選擇任何電器</div>
+        <div class="total-num" id="totalWatt">0 W</div>
+        <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+        <div style="font-size: 13px;" id="percentText">負載比例：0%</div>
+        <div class="advice" id="adviceText">請在上方勾選要同時使用的電器，系統會自動計算是否超載。</div>
+      </div>
+
+      <div class="selected-list" id="selectedList"></div>
+
+      <div class="disclaimer">
+        <strong>安全提醒（資料限制）：</strong>
+        本工具採用常見電器的保守估算瓦數，<strong>「未超標」不代表「絕對安全」</strong>。不同品牌瓦數會有差異；若租屋處電線老舊、插座發燙或延長線有纏繞，即使總瓦數低於 1650W 仍可能過熱跳電，本工具不可取代專業電工檢測。
+      </div>
+    </section>
+
+    <footer>
+      資料參考：常見家用電器消耗功率一般估算值（無蒐集任何個人資料，紀錄僅存於您的瀏覽器本機）。
+    </footer>
+  </div>
+
+  <script>
+    const PRESETS = [
+      { id: "hairdryer", name: "吹風機", watt: 1200 },
+      { id: "kettle", name: "快煮壺 / 快煮鍋", watt: 1000 },
+      { id: "microwave", name: "微波爐", watt: 1100 },
+      { id: "heater", name: "小型電暖器", watt: 1200 },
+      { id: "ricecooker", name: "電鍋 / 電子鍋", watt: 800 },
+      { id: "iron", name: "電熨斗", watt: 1000 },
+      { id: "dehumidifier", name: "除濕機", watt: 250 },
+      { id: "fan", name: "電風扇", watt: 60 },
+      { id: "laptop", name: "筆電充電器", watt: 65 },
+      { id: "phone", name: "手機快充", watt: 30 }
+    ];
+
+    const STORAGE_KEY = "dorm_power_check_v1";
+    let state = loadState();
+
+    const presetGrid = document.getElementById("presetGrid");
+    const limitSelect = document.getElementById("limitSelect");
+    const customName = document.getElementById("customName");
+    const customWatt = document.getElementById("customWatt");
+    const errorMsg = document.getElementById("errorMsg");
+    const statusBox = document.getElementById("statusBox");
+    const statusLabel = document.getElementById("statusLabel");
+    const totalWattEl = document.getElementById("totalWatt");
+    const barFill = document.getElementById("barFill");
+    const percentText = document.getElementById("percentText");
+    const adviceText = document.getElementById("adviceText");
+    const selectedList = document.getElementById("selectedList");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { limit: 1650, selectedIds: [], customs: [] };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderPresets() {
+      presetGrid.innerHTML = "";
+      PRESETS.forEach(item => {
+        const checked = state.selectedIds.includes(item.id);
+        const label = document.createElement("label");
+        label.className = "item" + (checked ? " active" : "");
+        label.innerHTML = `
+          <input type="checkbox" ${checked ? "checked" : ""} />
+          <span>${item.name}<span class="watt">約 ${item.watt} W</span></span>
+        `;
+        label.querySelector("input").addEventListener("change", (e) => {
+          errorMsg.textContent = "";
+          if (e.target.checked) {
+            if (!state.selectedIds.includes(item.id)) state.selectedIds.push(item.id);
+          } else {
+            state.selectedIds = state.selectedIds.filter(id => id !== item.id);
+          }
+          saveState();
+          renderAll();
+        });
+        presetGrid.appendChild(label);
+      });
+    }
+
+    function getActiveItems() {
+      const p = PRESETS.filter(item => state.selectedIds.includes(item.id));
+      return [...p, ...state.customs];
+    }
+
+    function renderResult() {
+      const items = getActiveItems();
+      const total = items.reduce((sum, item) => sum + item.watt, 0);
+      const limit = Number(state.limit);
+      const pct = Math.round((total / limit) * 100);
+
+      totalWattEl.textContent = `${total} W`;
+      percentText.textContent = `負載比例：${pct}%（上限 ${limit} W）`;
+      barFill.style.width = `${Math.min(pct, 100)}%`;
+
+      statusBox.className = "status-box";
+      if (items.length === 0) {
+        statusBox.classList.add("idle");
+        statusLabel.textContent = "尚未選擇任何電器";
+        barFill.style.background = "#9ca3af";
+        adviceText.textContent = "請先勾選至少一項電器，再查看負載建議。";
+      } else if (total > limit) {
+        statusBox.classList.add("danger");
+        statusLabel.textContent = "⚠️ 高度風險：已超過額定上限！";
+        barFill.style.background = "#cf222e";
+        const sorted = [...items].sort((a, b) => b.watt - a.watt);
+        const top = sorted[0];
+        const remain = total - top.watt;
+        adviceText.textContent = `建議先關掉最高瓦數的「${top.name}（${top.watt}W）」，關掉後總瓦數將降至 ${remain}W。`;
+      } else if (pct >= 80) {
+        statusBox.classList.add("warn");
+        statusLabel.textContent = "⚡ 接近上限：建議錯開使用";
+        barFill.style.background = "#d97706";
+        adviceText.textContent = `已達額定負載的 ${pct}%，若電線偏老舊或同時啟動瞬時電流，仍可能跳電。`;
+      } else {
+        statusBox.classList.add("safe");
+        statusLabel.textContent = "目前估值未超標（仍請留意線材狀況）";
+        barFill.style.background = "#1a7f37";
+        adviceText.textContent = `距離上限還有 ${limit - total}W 餘裕。請確認延長線沒有纏繞、插頭沒有發燙。`;
+      }
+
+      selectedList.innerHTML = "";
+      items.forEach(item => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.innerHTML = `${item.name} (${item.watt}W) <button title="移除">×</button>`;
+        chip.querySelector("button").addEventListener("click", () => {
+          state.selectedIds = state.selectedIds.filter(id => id !== item.id);
+          state.customs = state.customs.filter(c => c.id !== item.id);
+          saveState();
+          renderAll();
+        });
+        selectedList.appendChild(chip);
+      });
+    }
+
+    function renderAll() {
+      limitSelect.value = String(state.limit);
+      renderPresets();
+      renderResult();
+    }
+
+    limitSelect.addEventListener("change", () => {
+      state.limit = Number(limitSelect.value);
+      saveState();
+      renderResult();
+    });
+
+    document.getElementById("addCustomBtn").addEventListener("click", () => {
+      const name = customName.value.trim();
+      const watt = Number(customWatt.value);
+      if (!name) {
+        errorMsg.textContent = "請先輸入電器名稱。";
+        return;
+      }
+      if (!Number.isFinite(watt) || watt <= 0 || watt > 5000) {
+        errorMsg.textContent = "請輸入合理的瓦數（1 ～ 5000 W）。";
+        return;
+      }
+      errorMsg.textContent = "";
+      state.customs.push({ id: "c_" + Date.now(), name, watt });
+      customName.value = "";
+      customWatt.value = "";
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("calcBtn").addEventListener("click", () => {
+      if (getActiveItems().length === 0) {
+        errorMsg.textContent = "請先勾選或新增至少一項電器再試算。";
+        return;
+      }
+      errorMsg.textContent = "";
+      renderResult();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      state.selectedIds = [];
+      state.customs = [];
+      errorMsg.textContent = "";
+      saveState();
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
