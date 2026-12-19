@@ -30,7 +30,7 @@
     .container {
       max-width: 720px;
       margin: 0 auto;
-      padding: 24px 16px 48px;
+      padding: 24px 16px 96px;
     }
     header {
       margin-bottom: 20px;
@@ -117,11 +117,37 @@
       font-size: 14px;
       cursor: pointer;
       font-weight: 600;
+      white-space: nowrap;
     }
     button.secondary {
       background: #fff;
       color: var(--text);
       border-color: var(--border);
+    }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    @media (max-width: 480px) {
+      .result-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .result-actions {
+        width: 100%;
+      }
+      .result-actions button {
+        flex: 1;
+      }
     }
     .error-msg {
       color: var(--danger);
@@ -192,6 +218,42 @@
       font-size: 13px;
       cursor: pointer;
     }
+    .sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+      z-index: 20;
+    }
+    .sticky-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .sticky-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+    .sticky-watt {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .sticky-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
     footer {
       font-size: 12px;
       color: var(--muted);
@@ -233,10 +295,10 @@
       <div class="error-msg" id="errorMsg"></div>
     </section>
 
-    <section class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <section class="card" id="resultSection">
+      <div class="result-header">
         <strong>② 快篩結果與減載建議</strong>
-        <div style="display:flex; gap:8px;">
+        <div class="result-actions">
           <button class="secondary" id="calcBtn">立即試算</button>
           <button class="secondary" id="clearBtn">全部清除</button>
         </div>
@@ -263,14 +325,26 @@
     </footer>
   </div>
 
+  <div class="sticky-bar" aria-live="polite">
+    <div class="sticky-inner">
+      <div class="sticky-info">
+        <span class="sticky-watt" id="stickyWatt">0 W</span>
+        <span class="sticky-badge idle" id="stickyBadge">未選擇</span>
+      </div>
+      <button class="secondary" id="jumpResultBtn">看結果</button>
+    </div>
+  </div>
+
   <script>
     const PRESETS = [
       { id: "hairdryer", name: "吹風機", watt: 1200 },
       { id: "kettle", name: "快煮壺 / 快煮鍋", watt: 1000 },
+      { id: "airfryer", name: "氣炸鍋", watt: 1400 },
       { id: "microwave", name: "微波爐", watt: 1100 },
       { id: "heater", name: "小型電暖器", watt: 1200 },
       { id: "ricecooker", name: "電鍋 / 電子鍋", watt: 800 },
       { id: "iron", name: "電熨斗", watt: 1000 },
+      { id: "straightener", name: "離子夾", watt: 150 },
       { id: "dehumidifier", name: "除濕機", watt: 250 },
       { id: "fan", name: "電風扇", watt: 60 },
       { id: "laptop", name: "筆電充電器", watt: 65 },
@@ -292,6 +366,8 @@
     const percentText = document.getElementById("percentText");
     const adviceText = document.getElementById("adviceText");
     const selectedList = document.getElementById("selectedList");
+    const stickyWatt = document.getElementById("stickyWatt");
+    const stickyBadge = document.getElementById("stickyBadge");
 
     function loadState() {
       try {
@@ -302,7 +378,11 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // 瀏覽器封鎖本機儲存或無痕模式時略過，避免頁面中斷
+      }
     }
 
     function renderPresets() {
@@ -341,17 +421,23 @@
       const pct = Math.round((total / limit) * 100);
 
       totalWattEl.textContent = `${total} W`;
+      stickyWatt.textContent = `${total} W`;
       percentText.textContent = `負載比例：${pct}%（上限 ${limit} W）`;
       barFill.style.width = `${Math.min(pct, 100)}%`;
 
       statusBox.className = "status-box";
+      stickyBadge.className = "sticky-badge";
       if (items.length === 0) {
         statusBox.classList.add("idle");
+        stickyBadge.classList.add("idle");
+        stickyBadge.textContent = "未選擇";
         statusLabel.textContent = "尚未選擇任何電器";
         barFill.style.background = "#9ca3af";
         adviceText.textContent = "請先勾選至少一項電器，再查看負載建議。";
       } else if (total > limit) {
         statusBox.classList.add("danger");
+        stickyBadge.classList.add("danger");
+        stickyBadge.textContent = `已超載 (${pct}%)`;
         statusLabel.textContent = "⚠️ 高度風險：已超過額定上限！";
         barFill.style.background = "#cf222e";
         const sorted = [...items].sort((a, b) => b.watt - a.watt);
@@ -360,11 +446,15 @@
         adviceText.textContent = `建議先關掉最高瓦數的「${top.name}（${top.watt}W）」，關掉後總瓦數將降至 ${remain}W。`;
       } else if (pct >= 80) {
         statusBox.classList.add("warn");
+        stickyBadge.classList.add("warn");
+        stickyBadge.textContent = `接近上限 (${pct}%)`;
         statusLabel.textContent = "⚡ 接近上限：建議錯開使用";
         barFill.style.background = "#d97706";
         adviceText.textContent = `已達額定負載的 ${pct}%，若電線偏老舊或同時啟動瞬時電流，仍可能跳電。`;
       } else {
         statusBox.classList.add("safe");
+        stickyBadge.classList.add("safe");
+        stickyBadge.textContent = `未超標 (${pct}%)`;
         statusLabel.textContent = "目前估值未超標（仍請留意線材狀況）";
         barFill.style.background = "#1a7f37";
         adviceText.textContent = `距離上限還有 ${limit - total}W 餘裕。請確認延長線沒有纏繞、插頭沒有發燙。`;
@@ -431,6 +521,10 @@
       errorMsg.textContent = "";
       saveState();
       renderAll();
+    });
+
+    document.getElementById("jumpResultBtn").addEventListener("click", () => {
+      document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
     });
 
     renderAll();
